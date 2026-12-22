@@ -5,176 +5,221 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Recursos Educativos - Escuela Gabriela Mistral N°1 | Catamayo</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    .tab-active { background-color: #1e3a8a; color: #ffffff; }
-    .fade-in { animation: fadeIn 0.2s ease-in-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- HEADER -->
-  <header class="bg-blue-900 text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Catamayo • Loja • Ecuador</p>
-        <h1 class="text-xl sm:text-2xl font-bold leading-tight">Escuela Gabriela Mistral N°1</h1>
-        <p class="text-sm text-blue-100">Plataforma de Recursos Educativos — Lengua y Literatura</p>
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shrink-0">
+          <span class="text-2xl" aria-hidden="true">📚</span>
+        </div>
+        <div>
+          <p class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">Catamayo • Loja • Ecuador</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold leading-tight tracking-tight">Escuela Gabriela Mistral N°1</h1>
+          <p class="text-xs sm:text-sm text-blue-100/90">Plataforma de Recursos Educativos — Lengua y Literatura</p>
+        </div>
       </div>
-      <div id="userBadge" class="flex items-center gap-3 text-sm">
-        <button onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-semibold px-4 py-2 rounded-lg transition">
-          Iniciar sesión
+      <div id="userBadge" class="flex items-center gap-3 text-sm self-start sm:self-center">
+        <button onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+          <span>🔐</span> Iniciar sesión
         </button>
       </div>
     </div>
   </header>
 
   <!-- ESTADO DE CONEXIÓN FIRESTORE -->
-  <div id="statusBanner" class="bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs text-center py-1.5 px-3">
+  <div id="statusBanner" class="bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs font-medium text-center py-1.5 px-3 transition-all">
     Conectando con Firebase Firestore (<code>recursoseducativos-8412d</code>)...
   </div>
 
   <!-- NAV TABS -->
-  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto">
-      <button data-tab="videos" class="nav-btn tab-active whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition">🎥 Videos</button>
-      <button data-tab="planificaciones" class="nav-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">📄 Planificaciones</button>
-      <button data-tab="canva" class="nav-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">🎨 Canva y Genially</button>
-      <button data-tab="evaluaciones" class="nav-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">📝 Evaluaciones</button>
-      <button data-tab="usuarios" id="tabUsuariosBtn" class="nav-btn hidden whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">👥 Usuarios</button>
+  <nav class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+        <button data-tab="videos" class="nav-btn tab-active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+          <span>🎥</span> Videos <span id="count-videos" class="text-[11px] opacity-80 ml-0.5">(0)</span>
+        </button>
+        <button data-tab="planificaciones" class="nav-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <span>📄</span> Planificaciones <span id="count-plan" class="text-[11px] opacity-80 ml-0.5">(0)</span>
+        </button>
+        <button data-tab="canva" class="nav-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <span>🎨</span> Canva y Genially <span id="count-canva" class="text-[11px] opacity-80 ml-0.5">(0)</span>
+        </button>
+        <button data-tab="evaluaciones" class="nav-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <span>📝</span> Evaluaciones <span id="count-eval" class="text-[11px] opacity-80 ml-0.5">(0)</span>
+        </button>
+        <button data-tab="usuarios" id="tabUsuariosBtn" class="nav-btn hidden whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <span>👥</span> Usuarios
+        </button>
+      </div>
     </div>
   </nav>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
 
     <!-- SECCIÓN VIDEOS -->
     <section id="sec-videos" class="tab-section fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-xl font-bold text-blue-900">Videos Educativos de Lengua y Literatura</h2>
-          <p class="text-sm text-slate-600">Material audiovisual seleccionado para el aula.</p>
+          <h2 class="text-2xl font-bold text-blue-950">Videos Educativos de Lengua y Literatura</h2>
+          <p class="text-sm text-slate-600">Haz clic en <strong>Vista ampliada</strong> en cualquier video para verlo en pantalla cómoda con todos sus detalles.</p>
         </div>
-        <button id="btnAddVideo" onclick="toggleForm('formVideo')" class="hidden bg-blue-900 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-800">+ Agregar video</button>
+        <button id="btnAddVideo" onclick="toggleForm('formVideo')" class="hidden bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">+ Agregar video</button>
       </div>
 
-      <form id="formVideo" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 grid sm:grid-cols-3 gap-3">
-        <input id="videoTitle" type="text" placeholder="Título del video" required class="border rounded-lg px-3 py-2 text-sm" />
-        <input id="videoUrl" type="url" placeholder="Link de YouTube (watch o youtu.be)" required class="border rounded-lg px-3 py-2 text-sm" />
-        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-4 py-2 text-sm font-medium">Guardar video</button>
+      <form id="formVideo" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 grid sm:grid-cols-3 gap-3">
+        <input id="videoTitle" type="text" placeholder="Título del video" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        <input id="videoUrl" type="url" placeholder="Link de YouTube (watch o youtu.be)" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-4 py-2.5 text-sm font-semibold transition">Guardar video</button>
       </form>
 
-      <div id="videosGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <div id="videosGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6"></div>
     </section>
 
     <!-- SECCIÓN PLANIFICACIONES -->
     <section id="sec-planificaciones" class="tab-section hidden fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-xl font-bold text-blue-900">Documentos de Planificaciones</h2>
-          <p class="text-sm text-slate-600">Sube archivos pequeños (&lt;700 KB en Firestore gratuito) o pega un enlace de Google Drive.</p>
+          <h2 class="text-2xl font-bold text-blue-950">Documentos de Planificaciones</h2>
+          <p class="text-sm text-slate-600">Lee y previsualiza cada planificación directamente en la plataforma o ábrela en pantalla completa.</p>
         </div>
       </div>
 
-      <form id="formPlan" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 space-y-3">
-        <h3 class="font-semibold text-sm text-blue-900">Subir nueva planificación</h3>
+      <form id="formPlan" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 space-y-3">
+        <h3 class="font-bold text-sm text-blue-900">Subir nueva planificación</h3>
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="planTitle" type="text" placeholder="Título (ej. Planificación Unidad 1 - 5to EGB)" required class="border rounded-lg px-3 py-2 text-sm" />
-          <input id="planUrl" type="url" placeholder="Enlace de Drive / OneDrive (opcional)" class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="planTitle" type="text" placeholder="Título (ej. Planificación Unidad 1 - 5to EGB)" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+          <input id="planUrl" type="url" placeholder="Enlace de Drive / OneDrive / Docs (opcional)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
         </div>
         <div class="grid sm:grid-cols-2 gap-3 items-center">
-          <input id="planFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.xls,.txt,.png,.jpg,.jpeg" class="text-sm" />
-          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg px-4 py-2 text-sm font-medium">Publicar planificación</button>
+          <div>
+            <input id="planFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.xls,.txt,.png,.jpg,.jpeg" class="text-sm w-full file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100" />
+            <p class="text-[11px] text-slate-500 mt-1">PDF, imágenes y TXT se previsualizan directamente. Máximo 700 KB para subir a Firestore.</p>
+          </div>
+          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-4 py-2.5 text-sm font-semibold transition">Publicar planificación</button>
         </div>
       </form>
 
-      <div id="planList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="planList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
 
     <!-- SECCIÓN CANVA Y GENIALLY -->
     <section id="sec-canva" class="tab-section hidden fade-in">
-      <div class="mb-4">
-        <h2 class="text-xl font-bold text-blue-900">Recursos para Canva y Genially</h2>
-        <p class="text-sm text-slate-600">Presentaciones, infografías y actividades interactivas.</p>
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-blue-950">Recursos para Canva y Genially</h2>
+        <p class="text-sm text-slate-600">Explora presentaciones, infografías y actividades interactivas directamente en el visor integrado.</p>
       </div>
 
-      <form id="formCanva" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 space-y-3">
-        <h3 class="font-semibold text-sm text-blue-900">Agregar recurso de Canva o Genially</h3>
+      <form id="formCanva" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 space-y-3">
+        <h3 class="font-bold text-sm text-blue-900">Agregar recurso de Canva o Genially</h3>
         <div class="grid sm:grid-cols-3 gap-3">
-          <input id="canvaTitle" type="text" placeholder="Título del recurso" required class="border rounded-lg px-3 py-2 text-sm" />
-          <select id="canvaPlatform" class="border rounded-lg px-3 py-2 text-sm">
+          <input id="canvaTitle" type="text" placeholder="Título del recurso" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 outline-none" />
+          <select id="canvaPlatform" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white">
             <option value="Canva">Canva</option>
             <option value="Genially">Genially</option>
           </select>
-          <input id="canvaUrl" type="url" placeholder="Enlace de Canva o Genially (opcional si subes archivo)" class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="canvaUrl" type="url" placeholder="Enlace de Canva o Genially (opcional si subes archivo)" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 outline-none" />
         </div>
         <div class="grid sm:grid-cols-2 gap-3 items-center">
-          <input id="canvaFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx" class="text-sm" />
-          <button type="submit" class="bg-purple-700 hover:bg-purple-600 text-white rounded-lg px-4 py-2 text-sm font-medium">Guardar recurso</button>
+          <div>
+            <input id="canvaFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx" class="text-sm w-full file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-800 hover:file:bg-purple-100" />
+            <p class="text-[11px] text-slate-500 mt-1">Usa el enlace para previsualizar el diseño interactivo completo.</p>
+          </div>
+          <button type="submit" class="bg-purple-700 hover:bg-purple-600 text-white rounded-xl px-4 py-2.5 text-sm font-semibold transition">Guardar recurso</button>
         </div>
       </form>
 
-      <div id="canvaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="canvaList" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
 
     <!-- SECCIÓN EVALUACIONES -->
     <section id="sec-evaluaciones" class="tab-section hidden fade-in">
-      <div class="mb-4">
-        <h2 class="text-xl font-bold text-blue-900">Evaluaciones — Lengua y Literatura</h2>
-        <p class="text-sm text-slate-600">Cuestionarios interactivos conectados a Firestore.</p>
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-blue-950">Evaluaciones — Lengua y Literatura</h2>
+        <p class="text-sm text-slate-600">Cuestionarios interactivos conectados a Firestore con calificación automática.</p>
       </div>
 
       <!-- Crear pregunta (admin/docente) -->
-      <form id="formEvalCreate" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 space-y-3">
-        <h3 class="font-semibold text-sm text-blue-900">Agregar pregunta a la evaluación</h3>
-        <input id="qText" type="text" placeholder="Escribe la pregunta..." required class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <form id="formEvalCreate" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 space-y-3">
+        <h3 class="font-bold text-sm text-blue-900">Agregar pregunta a la evaluación</h3>
+        <input id="qText" type="text" placeholder="Escribe la pregunta..." required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
         <div class="grid sm:grid-cols-3 gap-2">
-          <input id="qOpt0" type="text" placeholder="Opción A" required class="border rounded-lg px-3 py-2 text-sm" />
-          <input id="qOpt1" type="text" placeholder="Opción B" required class="border rounded-lg px-3 py-2 text-sm" />
-          <input id="qOpt2" type="text" placeholder="Opción C" required class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="qOpt0" type="text" placeholder="Opción A" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="qOpt1" type="text" placeholder="Opción B" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="qOpt2" type="text" placeholder="Opción C" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <div class="flex flex-wrap items-center gap-3">
-          <label class="text-sm font-medium">Respuesta correcta:</label>
-          <select id="qCorrect" class="border rounded-lg px-3 py-2 text-sm">
+          <label class="text-sm font-semibold text-slate-700">Respuesta correcta:</label>
+          <select id="qCorrect" class="border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-white">
             <option value="0">Opción A</option>
             <option value="1">Opción B</option>
             <option value="2">Opción C</option>
           </select>
-          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg px-4 py-2 text-sm font-medium">Agregar pregunta</button>
+          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-5 py-2 text-sm font-semibold transition">Agregar pregunta</button>
         </div>
       </form>
 
       <!-- Responder evaluación -->
-      <div class="bg-white p-5 rounded-xl border border-slate-200 mb-6">
-        <div class="grid sm:grid-cols-2 gap-3 mb-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-6">
+        <div class="grid sm:grid-cols-2 gap-4 mb-5">
           <div>
-            <label class="text-xs font-semibold text-slate-600">Nombre del estudiante</label>
-            <input id="evalStudentName" type="text" placeholder="Ej. María Gómez" class="w-full border rounded-lg px-3 py-2 text-sm mt-1" />
+            <label class="text-xs font-bold uppercase tracking-wide text-slate-500">Nombre del estudiante</label>
+            <input id="evalStudentName" type="text" placeholder="Ej. María Gómez" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
           <div>
-            <label class="text-xs font-semibold text-slate-600">Grado / Paralelo</label>
-            <input id="evalStudentGrade" type="text" placeholder="Ej. 6to EGB - A" class="w-full border rounded-lg px-3 py-2 text-sm mt-1" />
+            <label class="text-xs font-bold uppercase tracking-wide text-slate-500">Grado / Paralelo</label>
+            <input id="evalStudentGrade" type="text" placeholder="Ej. 6to EGB - A" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mt-1 focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
         </div>
         <div id="evalQuestions" class="space-y-4"></div>
-        <button onclick="submitEvaluation()" class="mt-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-2.5 rounded-lg text-sm">
+        <button onclick="submitEvaluation()" class="mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-sm transition">
           Enviar evaluación y ver nota
         </button>
-        <div id="evalResultBox" class="mt-4 hidden p-4 rounded-lg text-sm font-semibold"></div>
+        <div id="evalResultBox" class="mt-4 hidden p-4 rounded-xl text-sm font-semibold"></div>
       </div>
 
       <!-- Resultados guardados (admin/docente) -->
-      <div id="evalResultsWrapper" class="hidden bg-white p-5 rounded-xl border border-slate-200">
-        <h3 class="font-bold text-blue-900 mb-3">Resultados registrados</h3>
+      <div id="evalResultsWrapper" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-blue-950 mb-3 text-lg">Resultados registrados</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
             <thead>
-              <tr class="border-b bg-slate-50 text-slate-600">
-                <th class="p-2">Estudiante</th>
-                <th class="p-2">Grado</th>
-                <th class="p-2">Aciertos</th>
-                <th class="p-2">Nota (/10)</th>
-                <th class="p-2">Fecha</th>
+              <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="p-3">Estudiante</th>
+                <th class="p-3">Grado</th>
+                <th class="p-3">Aciertos</th>
+                <th class="p-3">Nota (/10)</th>
+                <th class="p-3">Fecha</th>
               </tr>
             </thead>
             <tbody id="evalResultsTable"></tbody>
@@ -185,27 +230,27 @@
 
     <!-- SECCIÓN GESTIÓN DE USUARIOS (SOLO ADMIN) -->
     <section id="sec-usuarios" class="tab-section hidden fade-in">
-      <div class="mb-4">
-        <h2 class="text-xl font-bold text-blue-900">Gestión de Usuarios</h2>
+      <div class="mb-5">
+        <h2 class="text-2xl font-bold text-blue-950">Gestión de Usuarios</h2>
         <p class="text-sm text-slate-600">Crea y administra accesos con usuario, contraseña y rol.</p>
       </div>
 
-      <form id="formUser" class="bg-white p-4 rounded-xl border border-slate-200 mb-6 grid sm:grid-cols-5 gap-3">
-        <input id="uName" type="text" placeholder="Nombre completo" required class="border rounded-lg px-3 py-2 text-sm" />
-        <input id="uUsername" type="text" placeholder="Usuario" required class="border rounded-lg px-3 py-2 text-sm" />
-        <input id="uPassword" type="text" placeholder="Contraseña" required class="border rounded-lg px-3 py-2 text-sm" />
-        <select id="uRole" class="border rounded-lg px-3 py-2 text-sm">
+      <form id="formUser" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-6 grid sm:grid-cols-5 gap-3">
+        <input id="uName" type="text" placeholder="Nombre completo" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="uUsername" type="text" placeholder="Usuario" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="uPassword" type="text" placeholder="Contraseña" required class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <select id="uRole" class="border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white">
           <option value="docente">Docente</option>
           <option value="estudiante">Estudiante</option>
           <option value="admin">Administrador</option>
         </select>
-        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg px-4 py-2 text-sm font-medium">Crear usuario</button>
+        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-xl px-4 py-2.5 text-sm font-semibold transition">Crear usuario</button>
       </form>
 
-      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
           <thead>
-            <tr class="border-b bg-slate-50 text-slate-600">
+            <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
               <th class="p-3">Nombre</th>
               <th class="p-3">Usuario</th>
               <th class="p-3">Rol</th>
@@ -220,22 +265,59 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-slate-900 text-slate-300 text-xs text-center py-4 mt-8">
-    Escuela Gabriela Mistral N°1 • Catamayo, Loja, Ecuador • Recursos Educativos de Lengua y Literatura
+  <footer class="bg-slate-900 text-slate-300 text-xs text-center py-5 mt-10 border-t border-slate-800">
+    <p class="font-semibold text-white">Escuela Gabriela Mistral N°1</p>
+    <p class="text-slate-400 mt-0.5">Catamayo, Loja, Ecuador • Plataforma de Recursos Educativos de Lengua y Literatura</p>
   </footer>
 
+  <!-- MODAL VISOR PROFESIONAL DE RECURSOS (PANTALLA AMPLIA) -->
+  <div id="previewModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-6 z-50" onclick="if(event.target===this) closePreviewModal()">
+    <div class="bg-white rounded-2xl w-full max-w-6xl h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200 fade-in">
+      <!-- Barra superior del visor -->
+      <div class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="previewBadge" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950">Recurso</span>
+            <span id="previewMeta" class="text-xs text-slate-300 truncate hidden sm:inline"></span>
+          </div>
+          <h3 id="previewTitle" class="text-sm sm:text-base font-bold truncate mt-0.5">Vista previa del recurso</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="previewDownloadBtn" href="#" download class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            ⬇ Descargar
+          </a>
+          <a id="previewExternalBtn" href="#" target="_blank" rel="noopener" class="hidden bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            ↗ Abrir original
+          </a>
+          <button onclick="closePreviewModal()" class="bg-slate-700 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition" title="Cerrar (Esc)">
+            ✕ Cerrar
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuerpo del visor -->
+      <div id="previewBody" class="flex-1 bg-slate-100 overflow-auto relative flex items-center justify-center"></div>
+
+      <!-- Barra inferior de ayuda -->
+      <div id="previewFooterNote" class="bg-slate-50 border-t border-slate-200 px-4 py-2 text-[11px] text-slate-500 flex items-center justify-between gap-2 shrink-0">
+        <span>Presiona <strong>Esc</strong> o haz clic fuera para cerrar la vista previa.</span>
+        <span id="previewTip">Si algún sitio externo bloquea la incrustación, usa el botón "Abrir original".</span>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL LOGIN -->
-  <div id="loginModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
-      <h3 class="text-lg font-bold text-blue-900 mb-1">Iniciar sesión</h3>
+  <div id="loginModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeLoginModal()">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-xl font-bold text-blue-950 mb-1">Iniciar sesión</h3>
       <p class="text-xs text-slate-500 mb-4">Acceso para administración, docentes y estudiantes.</p>
       <form id="formLogin" class="space-y-3">
-        <input id="loginUser" type="text" placeholder="Usuario" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <input id="loginPass" type="password" placeholder="Contraseña" required class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <p id="loginError" class="text-xs text-red-600 hidden"></p>
+        <input id="loginUser" type="text" placeholder="Usuario" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        <input id="loginPass" type="password" placeholder="Contraseña" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        <p id="loginError" class="text-xs text-red-600 hidden font-medium"></p>
         <div class="flex gap-2 pt-2">
-          <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2 rounded-lg text-sm font-semibold">Entrar</button>
-          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 border rounded-lg text-sm">Cancelar</button>
+          <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2.5 rounded-xl text-sm font-bold transition">Entrar</button>
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium hover:bg-slate-50 transition">Cancelar</button>
         </div>
       </form>
       <p class="text-[11px] text-slate-400 mt-4">Usuario inicial: <code>admin</code> / Contraseña: <code>admin123</code></p>
@@ -296,6 +378,16 @@
     let results = [];
     let users = [];
 
+    // Escape seguro de HTML
+    function esc(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     // Carga y auto-creación de colecciones en Firestore
     async function loadOrSeed(colName, seedItems = []) {
       const colRef = collection(db, colName);
@@ -330,6 +422,9 @@
       });
     }
 
+    // =========================================================================
+    // CONVERSORES INTELIGENTES PARA PREVISUALIZAR CUALQUIER RECURSO
+    // =========================================================================
     function getYouTubeEmbed(url) {
       try {
         let videoId = "";
@@ -348,8 +443,213 @@
       }
     }
 
+    function getDrivePreviewUrl(url) {
+      try {
+        const u = new URL(url);
+        // Google Drive file link: /file/d/ID/view -> /file/d/ID/preview
+        const driveMatch = u.pathname.match(/\/file\/d\/([^/]+)/);
+        if (u.hostname.includes("drive.google.com") && driveMatch) {
+          return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+        }
+        // Google Docs / Sheets / Slides
+        if (u.hostname.includes("docs.google.com")) {
+          return url.replace(/\/(edit|view).*$/, "/preview");
+        }
+        // OneDrive / SharePoint embed fallback
+        if (u.hostname.includes("1drv.ms") || u.hostname.includes("onedrive.live.com") || u.hostname.includes("sharepoint.com")) {
+          return url;
+        }
+        return url;
+      } catch {
+        return url;
+      }
+    }
+
+    function getCanvaGeniallyEmbed(url, platform) {
+      try {
+        const clean = url.trim();
+        if (platform === "Canva" && clean.includes("canva.com/design/")) {
+          // Convierte /edit o /view a modo embed si no lo tiene
+          const base = clean.split("?")[0].replace(/\/(edit|watch|view)$/, "/view");
+          return base + "?embed";
+        }
+        return clean;
+      } catch {
+        return url;
+      }
+    }
+
+    function getBase64Kind(dataUrl = "", fileName = "") {
+      const lower = (fileName || "").toLowerCase();
+      if (dataUrl.startsWith("data:image/") || /\.(png|jpe?g|gif|webp|svg)$/.test(lower)) return "image";
+      if (dataUrl.startsWith("data:application/pdf") || lower.endsWith(".pdf")) return "pdf";
+      if (dataUrl.startsWith("data:text/") || /\.(txt|csv|md)$/.test(lower)) return "text";
+      return "other";
+    }
+
+    function decodeBase64Text(dataUrl) {
+      try {
+        const base64 = dataUrl.split(",")[1] || "";
+        const binary = atob(base64);
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+        return new TextDecoder("utf-8").decode(bytes);
+      } catch {
+        return "No se pudo decodificar el contenido de texto.";
+      }
+    }
+
+    // Construye el HTML de la vista previa en miniatura (dentro de la tarjeta)
+    function buildInlinePreviewHTML(item, kind) {
+      if (kind === "video") {
+        const embed = getYouTubeEmbed(item.url);
+        return `
+          <div class="aspect-video bg-slate-950 relative overflow-hidden">
+            <iframe class="w-full h-full" src="${embed}" title="${esc(item.title)}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+          </div>`;
+      }
+
+      // Si hay archivo subido en Base64
+      if (item.fileData) {
+        const fType = getBase64Kind(item.fileData, item.fileName);
+        if (fType === "image") {
+          return `
+            <div class="h-56 bg-slate-100 border-b border-slate-200 overflow-hidden flex items-center justify-center p-2 cursor-pointer" onclick="openPreview('${kind}','${item.id}')">
+              <img src="${item.fileData}" alt="${esc(item.title)}" class="max-h-full max-w-full object-contain rounded shadow-sm hover:scale-[1.02] transition" />
+            </div>`;
+        }
+        if (fType === "pdf") {
+          return `
+            <div class="h-56 bg-slate-100 border-b border-slate-200 overflow-hidden relative">
+              <iframe src="${item.fileData}#toolbar=0&view=FitH" class="w-full h-full" title="${esc(item.title)}" loading="lazy"></iframe>
+            </div>`;
+        }
+        if (fType === "text") {
+          const textPreview = esc(decodeBase64Text(item.fileData).slice(0, 700));
+          return `
+            <div class="h-56 bg-slate-50 border-b border-slate-200 p-4 overflow-auto cursor-pointer" onclick="openPreview('${kind}','${item.id}')">
+              <pre class="text-xs text-slate-700 whitespace-pre-wrap font-mono leading-relaxed">${textPreview}</pre>
+            </div>`;
+        }
+        return `
+          <div class="h-44 bg-gradient-to-br from-slate-100 to-blue-50 border-b border-slate-200 flex flex-col items-center justify-center p-4 text-center cursor-pointer" onclick="openPreview('${kind}','${item.id}')">
+            <span class="text-4xl mb-2">📑</span>
+            <p class="text-xs font-semibold text-slate-700 truncate max-w-full">${esc(item.fileName || "Documento adjunto")}</p>
+            <p class="text-[11px] text-slate-500 mt-1">Haz clic en "Ver completo" o "Descargar" para abrir este archivo.</p>
+          </div>`;
+      }
+
+      // Si es enlace externo (Drive, Docs, Canva, Genially, etc.)
+      if (item.url) {
+        const embedUrl = kind === "canva"
+          ? getCanvaGeniallyEmbed(item.url, item.platform)
+          : getDrivePreviewUrl(item.url);
+        return `
+          <div class="h-60 bg-slate-100 border-b border-slate-200 overflow-hidden relative">
+            <iframe src="${embedUrl}" class="w-full h-full bg-white" title="${esc(item.title)}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+          </div>`;
+      }
+
+      return `
+        <div class="h-40 bg-slate-100 border-b border-slate-200 flex items-center justify-center text-slate-400 text-xs">
+          Sin vista previa disponible
+        </div>`;
+    }
+
+    // Abre el modal en pantalla amplia con todo el contenido legible
+    window.openPreview = (kind, id) => {
+      let item = null;
+      if (kind === "video") item = videos.find(x => x.id === id);
+      if (kind === "plan") item = planificaciones.find(x => x.id === id);
+      if (kind === "canva") item = canvaItems.find(x => x.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById("previewModal");
+      const badge = document.getElementById("previewBadge");
+      const meta = document.getElementById("previewMeta");
+      const title = document.getElementById("previewTitle");
+      const body = document.getElementById("previewBody");
+      const dlBtn = document.getElementById("previewDownloadBtn");
+      const extBtn = document.getElementById("previewExternalBtn");
+
+      title.textContent = item.title || "Vista previa";
+      dlBtn.classList.add("hidden");
+      extBtn.classList.add("hidden");
+      meta.textContent = item.fileName ? `Archivo: ${item.fileName}` : "";
+
+      if (kind === "video") {
+        badge.textContent = "Video YouTube";
+        badge.className = "text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-red-500 text-white";
+        const embed = getYouTubeEmbed(item.url);
+        body.innerHTML = `<iframe src="${embed}" class="w-full h-full bg-black" frameborder="0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+        extBtn.href = item.url;
+        extBtn.classList.remove("hidden");
+      } else {
+        badge.textContent = kind === "canva" ? (item.platform || "Canva / Genially") : "Planificación";
+        badge.className = kind === "canva"
+          ? "text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-purple-500 text-white"
+          : "text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950";
+
+        if (item.fileData) {
+          dlBtn.href = item.fileData;
+          dlBtn.download = item.fileName || "recurso";
+          dlBtn.classList.remove("hidden");
+          const fType = getBase64Kind(item.fileData, item.fileName);
+
+          if (fType === "image") {
+            body.innerHTML = `<div class="w-full h-full overflow-auto flex items-center justify-center p-4 bg-slate-900"><img src="${item.fileData}" alt="${esc(item.title)}" class="max-w-full max-h-full object-contain rounded-lg shadow-lg" /></div>`;
+          } else if (fType === "pdf") {
+            body.innerHTML = `<iframe src="${item.fileData}#view=FitH" class="w-full h-full bg-white" title="${esc(item.title)}"></iframe>`;
+          } else if (fType === "text") {
+            const fullText = esc(decodeBase64Text(item.fileData));
+            body.innerHTML = `<div class="w-full h-full overflow-auto bg-white p-6 sm:p-8"><pre class="max-w-4xl mx-auto text-sm text-slate-800 whitespace-pre-wrap font-mono leading-relaxed">${fullText}</pre></div>`;
+          } else {
+            body.innerHTML = `
+              <div class="text-center p-8 max-w-md">
+                <div class="text-6xl mb-4">📑</div>
+                <h4 class="font-bold text-slate-800 text-lg mb-1">${esc(item.fileName || "Archivo de Office")}</h4>
+                <p class="text-sm text-slate-600 mb-5">Este formato (.doc/.docx/.ppt/.xlsx) no se renderiza directamente sin conexión a un visor externo. Puedes descargarlo para leer todo su contenido.</p>
+                <a href="${item.fileData}" download="${esc(item.fileName || 'recurso')}" class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow">⬇ Descargar archivo</a>
+              </div>`;
+          }
+        } else if (item.url) {
+          const embedUrl = kind === "canva"
+            ? getCanvaGeniallyEmbed(item.url, item.platform)
+            : getDrivePreviewUrl(item.url);
+          body.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full bg-white" frameborder="0" allowfullscreen></iframe>`;
+          extBtn.href = item.url;
+          extBtn.classList.remove("hidden");
+        }
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.classList.add("overflow-hidden");
+    };
+
+    window.closePreviewModal = () => {
+      const modal = document.getElementById("previewModal");
+      document.getElementById("previewBody").innerHTML = "";
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.classList.remove("overflow-hidden");
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePreviewModal();
+        closeLoginModal();
+      }
+    });
+
     function isStaff() {
       return currentUser && (currentUser.role === "admin" || currentUser.role === "docente");
+    }
+
+    function updateCounters() {
+      document.getElementById("count-videos").textContent = `(${videos.length})`;
+      document.getElementById("count-plan").textContent = `(${planificaciones.length})`;
+      document.getElementById("count-canva").textContent = `(${canvaItems.length})`;
+      document.getElementById("count-eval").textContent = `(${questions.length})`;
     }
 
     // Renderizado UI
@@ -365,15 +665,15 @@
       if (currentUser) {
         badge.innerHTML = `
           <div class="text-right leading-tight">
-            <div class="font-semibold">${currentUser.name}</div>
-            <div class="text-[11px] uppercase text-amber-300">${currentUser.role}</div>
+            <div class="font-bold text-white">${esc(currentUser.name)}</div>
+            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">${esc(currentUser.role)}</div>
           </div>
-          <button onclick="logout()" class="bg-blue-800 hover:bg-blue-700 px-3 py-1.5 rounded-lg text-xs">Salir</button>
+          <button onclick="logout()" class="bg-white/15 hover:bg-white/25 border border-white/25 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Salir</button>
         `;
       } else {
         badge.innerHTML = `
-          <button onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-semibold px-4 py-2 rounded-lg transition">
-            Iniciar sesión
+          <button onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2">
+            <span>🔐</span> Iniciar sesión
           </button>`;
       }
 
@@ -389,17 +689,21 @@
 
     function renderVideos() {
       const grid = document.getElementById("videosGrid");
+      updateCounters();
       grid.innerHTML = videos.map(v => `
-        <article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-          <div class="aspect-video bg-black">
-            <iframe class="w-full h-full" src="${getYouTubeEmbed(v.url)}" title="${v.title}" frameborder="0" allowfullscreen loading="lazy"></iframe>
-          </div>
-          <div class="p-3 flex items-center justify-between gap-2">
-            <div>
-              <h3 class="font-semibold text-sm text-blue-900">${v.title}</h3>
-              <a href="${v.url}" target="_blank" class="text-xs text-blue-600 hover:underline">Abrir en YouTube ↗</a>
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          ${buildInlinePreviewHTML(v, "video")}
+          <div class="p-4 flex items-center justify-between gap-3 flex-1">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] uppercase tracking-wider font-bold bg-red-50 text-red-700 px-2 py-0.5 rounded mb-1">Video Educativo</span>
+              <h3 class="font-bold text-sm text-blue-950 line-clamp-2">${esc(v.title)}</h3>
             </div>
-            ${isStaff() ? `<button onclick="deleteVideo('${v.id}')" class="text-xs text-red-600 hover:underline">Eliminar</button>` : ""}
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openPreview('video','${v.id}')" class="bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                ⛶ Ampliar
+              </button>
+              ${isStaff() ? `<button onclick="deleteVideo('${v.id}')" class="text-xs text-red-600 hover:bg-red-50 px-2 py-1.5 rounded-lg font-medium">Eliminar</button>` : ""}
+            </div>
           </div>
         </article>
       `).join("");
@@ -407,65 +711,90 @@
 
     function renderPlanificaciones() {
       const list = document.getElementById("planList");
+      updateCounters();
       if (!planificaciones.length) {
-        list.innerHTML = `<p class="text-sm text-slate-500">Aún no hay planificaciones subidas.</p>`;
+        list.innerHTML = `
+          <div class="md:col-span-2 bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
+            <div class="text-4xl mb-2">📄</div>
+            <p class="font-semibold text-slate-700">Aún no hay planificaciones publicadas</p>
+            <p class="text-xs mt-1">Inicia sesión como docente o administrador para subir documentos o enlaces de Google Drive.</p>
+          </div>`;
         return;
       }
       list.innerHTML = planificaciones.map(p => `
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
-          <div>
-            <span class="inline-block text-[11px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded font-medium mb-1">Planificación</span>
-            <h3 class="font-semibold text-sm text-slate-800">${p.title}</h3>
-            ${p.fileName ? `<p class="text-xs text-slate-500 mt-1">Archivo: ${p.fileName}</p>` : ""}
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          ${buildInlinePreviewHTML(p, "plan")}
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <div>
+              <span class="inline-block text-[10px] uppercase tracking-wider font-bold bg-blue-50 text-blue-800 px-2 py-0.5 rounded mb-1">Planificación</span>
+              <h3 class="font-bold text-sm text-slate-900">${esc(p.title)}</h3>
+              ${p.fileName ? `<p class="text-xs text-slate-500 mt-1 truncate">📎 ${esc(p.fileName)}</p>` : ""}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-slate-100">
+              <button onclick="openPreview('plan','${p.id}')" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+                👁 Ver completo
+              </button>
+              ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition">↗ Enlace</a>` : ""}
+              ${p.fileData ? `<a href="${p.fileData}" download="${esc(p.fileName || 'planificacion')}" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">⬇ Descargar</a>` : ""}
+              ${isStaff() ? `<button onclick="deletePlan('${p.id}')" class="text-red-600 hover:bg-red-50 px-2 py-1.5 rounded-lg font-medium ml-auto">Eliminar</button>` : ""}
+            </div>
           </div>
-          <div class="flex items-center gap-3 text-xs">
-            ${p.url ? `<a href="${p.url}" target="_blank" class="bg-blue-900 text-white px-3 py-1.5 rounded-lg hover:bg-blue-800">Abrir enlace</a>` : ""}
-            ${p.fileData ? `<a href="${p.fileData}" download="${p.fileName || 'planificacion'}" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-500">Descargar archivo</a>` : ""}
-            ${isStaff() ? `<button onclick="deletePlan('${p.id}')" class="text-red-600 hover:underline ml-auto">Eliminar</button>` : ""}
-          </div>
-        </div>
+        </article>
       `).join("");
     }
 
     function renderCanva() {
       const list = document.getElementById("canvaList");
+      updateCounters();
       if (!canvaItems.length) {
-        list.innerHTML = `<p class="text-sm text-slate-500">Aún no hay recursos de Canva o Genially.</p>`;
+        list.innerHTML = `
+          <div class="md:col-span-2 bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
+            <div class="text-4xl mb-2">🎨</div>
+            <p class="font-semibold text-slate-700">Aún no hay recursos de Canva o Genially</p>
+            <p class="text-xs mt-1">Inicia sesión como docente o administrador para agregar enlaces interactivos o archivos.</p>
+          </div>`;
         return;
       }
       list.innerHTML = canvaItems.map(c => `
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
-          <div>
-            <span class="inline-block text-[11px] ${c.platform === "Genially" ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800"} px-2 py-0.5 rounded font-semibold mb-1">${c.platform}</span>
-            <h3 class="font-semibold text-sm text-slate-800">${c.title}</h3>
-            ${c.fileName ? `<p class="text-xs text-slate-500 mt-1">Archivo: ${c.fileName}</p>` : ""}
+        <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          ${buildInlinePreviewHTML(c, "canva")}
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <div>
+              <span class="inline-block text-[10px] uppercase tracking-wider font-bold ${c.platform === "Genially" ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800"} px-2 py-0.5 rounded mb-1">${esc(c.platform)}</span>
+              <h3 class="font-bold text-sm text-slate-900">${esc(c.title)}</h3>
+              ${c.fileName ? `<p class="text-xs text-slate-500 mt-1 truncate">📎 ${esc(c.fileName)}</p>` : ""}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-slate-100">
+              <button onclick="openPreview('canva','${c.id}')" class="bg-purple-700 hover:bg-purple-600 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+                👁 Ver completo
+              </button>
+              ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition">↗ Abrir en ${esc(c.platform)}</a>` : ""}
+              ${c.fileData ? `<a href="${c.fileData}" download="${esc(c.fileName || 'recurso')}" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">⬇ Descargar</a>` : ""}
+              ${isStaff() ? `<button onclick="deleteCanva('${c.id}')" class="text-red-600 hover:bg-red-50 px-2 py-1.5 rounded-lg font-medium ml-auto">Eliminar</button>` : ""}
+            </div>
           </div>
-          <div class="flex items-center gap-3 text-xs">
-            ${c.url ? `<a href="${c.url}" target="_blank" class="bg-purple-700 text-white px-3 py-1.5 rounded-lg hover:bg-purple-600">Abrir en ${c.platform} ↗</a>` : ""}
-            ${c.fileData ? `<a href="${c.fileData}" download="${c.fileName || 'recurso'}" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-500">Descargar</a>` : ""}
-            ${isStaff() ? `<button onclick="deleteCanva('${c.id}')" class="text-red-600 hover:underline ml-auto">Eliminar</button>` : ""}
-          </div>
-        </div>
+        </article>
       `).join("");
     }
 
     function renderQuestions() {
       const box = document.getElementById("evalQuestions");
+      updateCounters();
       if (!questions.length) {
         box.innerHTML = `<p class="text-sm text-slate-500">No hay preguntas todavía.</p>`;
         return;
       }
       box.innerHTML = questions.map((q, idx) => `
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-          <div class="flex justify-between items-start gap-2 mb-2">
-            <p class="font-semibold text-sm">${idx + 1}. ${q.text}</p>
-            ${isStaff() ? `<button onclick="deleteQuestion('${q.id}')" class="text-[11px] text-red-600 hover:underline">Quitar</button>` : ""}
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex justify-between items-start gap-2 mb-2.5">
+            <p class="font-semibold text-sm text-slate-900">${idx + 1}. ${esc(q.text)}</p>
+            ${isStaff() ? `<button onclick="deleteQuestion('${q.id}')" class="text-[11px] text-red-600 hover:underline shrink-0">Quitar</button>` : ""}
           </div>
-          <div class="space-y-1.5 text-sm">
+          <div class="space-y-2 text-sm">
             ${q.options.map((opt, oIdx) => `
-              <label class="flex items-center gap-2 cursor-pointer">
+              <label class="flex items-center gap-2.5 cursor-pointer bg-white border border-slate-200 hover:border-blue-400 rounded-lg px-3 py-2 transition">
                 <input type="radio" name="q_${q.id}" value="${oIdx}" class="accent-blue-900" />
-                <span>${opt}</span>
+                <span>${esc(opt)}</span>
               </label>
             `).join("")}
           </div>
@@ -476,23 +805,23 @@
     function renderResults() {
       const tbody = document.getElementById("evalResultsTable");
       tbody.innerHTML = results.map(r => `
-        <tr class="border-b">
-          <td class="p-2">${r.student}</td>
-          <td class="p-2">${r.grade || "-"}</td>
-          <td class="p-2">${r.correct}/${r.total}</td>
-          <td class="p-2 font-bold text-blue-900">${r.score}</td>
-          <td class="p-2 text-xs text-slate-500">${new Date(r.createdAt).toLocaleString("es-EC")}</td>
+        <tr class="border-b hover:bg-slate-50">
+          <td class="p-3 font-medium">${esc(r.student)}</td>
+          <td class="p-3">${esc(r.grade || "-")}</td>
+          <td class="p-3">${r.correct}/${r.total}</td>
+          <td class="p-3 font-bold text-blue-900">${r.score}</td>
+          <td class="p-3 text-xs text-slate-500">${new Date(r.createdAt).toLocaleString("es-EC")}</td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="p-3 text-slate-500 text-xs">Sin resultados aún.</td></tr>`;
+      `).join("") || `<tr><td colspan="5" class="p-4 text-slate-500 text-xs text-center">Sin resultados aún.</td></tr>`;
     }
 
     function renderUsers() {
       const tbody = document.getElementById("usersTable");
       tbody.innerHTML = users.map(u => `
-        <tr class="border-b">
-          <td class="p-3">${u.name}</td>
-          <td class="p-3 font-mono text-xs">${u.username}</td>
-          <td class="p-3 uppercase text-xs font-semibold">${u.role}</td>
+        <tr class="border-b hover:bg-slate-50">
+          <td class="p-3 font-medium">${esc(u.name)}</td>
+          <td class="p-3 font-mono text-xs">${esc(u.username)}</td>
+          <td class="p-3 uppercase text-[11px] font-bold">${esc(u.role)}</td>
           <td class="p-3">
             ${u.username === "admin" ? `<span class="text-xs text-slate-400">Principal</span>` : `<button onclick="deleteUser('${u.id}')" class="text-xs text-red-600 hover:underline">Eliminar</button>`}
           </td>
@@ -534,8 +863,12 @@
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("tab-active"));
+        document.querySelectorAll(".nav-btn").forEach(b => {
+          b.classList.remove("tab-active");
+          b.classList.add("text-slate-600");
+        });
         btn.classList.add("tab-active");
+        btn.classList.remove("text-slate-600");
         document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
         document.getElementById("sec-" + target).classList.remove("hidden");
       });
@@ -690,7 +1023,7 @@
       renderResults();
 
       const box = document.getElementById("evalResultBox");
-      box.className = "mt-4 p-4 rounded-lg text-sm font-semibold " + (score >= 7 ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200");
+      box.className = "mt-4 p-4 rounded-xl text-sm font-semibold " + (score >= 7 ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200");
       box.textContent = `Evaluación registrada para ${student}: ${correct} de ${questions.length} correctas — Nota: ${score}/10`;
       box.classList.remove("hidden");
     };

@@ -29,9 +29,9 @@
     </div>
   </header>
 
-  <!-- AVISO MODO FIRESTORE / LOCAL -->
-  <div id="statusBanner" class="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center py-1.5 px-3 hidden">
-    Modo local activo (sin credenciales de Firebase). Pega tu <code>firebaseConfig</code> en el código para sincronizar con Firestore.
+  <!-- ESTADO DE CONEXIÓN FIRESTORE -->
+  <div id="statusBanner" class="bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs text-center py-1.5 px-3">
+    Conectando con Firebase Firestore (<code>recursoseducativos-8412d</code>)...
   </div>
 
   <!-- NAV TABS -->
@@ -72,7 +72,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
           <h2 class="text-xl font-bold text-blue-900">Documentos de Planificaciones</h2>
-          <p class="text-sm text-slate-600">Sube archivos pequeños (&lt;700 KB para Firestore gratuito) o pega un enlace de Google Drive.</p>
+          <p class="text-sm text-slate-600">Sube archivos pequeños (&lt;700 KB en Firestore gratuito) o pega un enlace de Google Drive.</p>
         </div>
       </div>
 
@@ -244,45 +244,29 @@
 
   <!-- FIREBASE + APP SCRIPT -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import { getFirestore, collection, getDocs, addDoc, setDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // =========================================================================
-    // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Plan Spark gratuito)
-    // =========================================================================
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyAIQncQwj5-YrfM5sc3rM2KJsZ_ukwYs7M",
-    authDomain: "recursoseducativos-8412d.firebaseapp.com",
-    projectId: "recursoseducativos-8412d",
-    storageBucket: "recursoseducativos-8412d.firebasestorage.app",
-    messagingSenderId: "82656655373",
-    appId: "1:82656655373:web:0e3927c4aaaef76f947d44",
-    measurementId: "G-FC8X5YG1L0"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+    // Configuración real de tu proyecto Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyAIQncQwj5-YrfM5sc3rM2KJsZ_ukwYs7M",
+      authDomain: "recursoseducativos-8412d.firebaseapp.com",
+      projectId: "recursoseducativos-8412d",
+      storageBucket: "recursoseducativos-8412d.firebasestorage.app",
+      messagingSenderId: "82656655373",
+      appId: "1:82656655373:web:0e3927c4aaaef76f947d44",
+      measurementId: "G-FC8X5YG1L0"
     };
 
-    const useFirebase = !firebaseConfig.apiKey.includes("PEGA_TU_");
-    let db = null;
-    if (useFirebase) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    } else {
-      document.getElementById("statusBanner").classList.remove("hidden");
-    }
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) { /* opcional en local */ }
+    const db = getFirestore(app);
 
-    // =========================================================================
-    // 2. DATOS INICIALES (TUS 8 LINKS DE YOUTUBE + PREGUNTAS DE EJEMPLO)
-    // =========================================================================
-    const DEFAULT_VIDEOS = [
+    const statusBanner = document.getElementById("statusBanner");
+
+    // Datos semilla (se crean automáticamente en Firestore si la colección está vacía)
+    const SEED_VIDEOS = [
       { id: "v1", title: "Recurso Audiovisual 1 (desde 19:12)", url: "https://www.youtube.com/watch?v=yKNEC52LpPY&t=1152s" },
       { id: "v2", title: "Recurso Audiovisual 2 (desde 01:48)", url: "https://www.youtube.com/watch?v=RhWEt2PC8gk&t=108s" },
       { id: "v3", title: "Recurso Audiovisual 3", url: "https://www.youtube.com/watch?v=kZFQdRkV5II" },
@@ -293,13 +277,15 @@
       { id: "v8", title: "Recurso Audiovisual 8 (completo)", url: "https://youtu.be/2HJTr70LCJs" }
     ];
 
-    const DEFAULT_QUESTIONS = [
+    const SEED_QUESTIONS = [
       { id: "q1", text: "¿Cuál es la función principal del sujeto en una oración?", options: ["Indicar la acción", "Realizar o recibir la acción del verbo", "Calificar al adjetivo"], correct: 1 },
       { id: "q2", text: "¿Cuál de las siguientes palabras es un sustantivo propio?", options: ["escuela", "libro", "Catamayo"], correct: 2 },
       { id: "q3", text: "¿Qué signo de puntuación se usa para cerrar una pregunta?", options: ["Signo de interrogación (?)", "Coma (,)", "Punto y coma (;)"], correct: 0 }
     ];
 
-    const DEFAULT_ADMIN = { id: "u_admin", name: "Administrador", username: "admin", password: "admin123", role: "admin" };
+    const SEED_USERS = [
+      { id: "u_admin", name: "Administrador", username: "admin", password: "admin123", role: "admin" }
+    ];
 
     // Estado en memoria
     let currentUser = JSON.parse(sessionStorage.getItem("gm_user") || "null");
@@ -310,43 +296,29 @@
     let results = [];
     let users = [];
 
-    // Helpers de almacenamiento (Firestore o localStorage)
-    async function loadCollection(name, fallback = []) {
-      if (useFirebase) {
-        try {
-          const snap = await getDocs(collection(db, name));
-          return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        } catch (e) {
-          console.error("Error leyendo", name, e);
-          return fallback;
+    // Carga y auto-creación de colecciones en Firestore
+    async function loadOrSeed(colName, seedItems = []) {
+      const colRef = collection(db, colName);
+      const snap = await getDocs(colRef);
+      if (snap.empty && seedItems.length > 0) {
+        const created = [];
+        for (const item of seedItems) {
+          const { id, ...data } = item;
+          await setDoc(doc(db, colName, id), data);
+          created.push(item);
         }
-      } else {
-        const raw = localStorage.getItem("gm_" + name);
-        if (!raw) return fallback;
-        try { return JSON.parse(raw); } catch { return fallback; }
+        return created;
       }
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     }
 
-    async function saveItem(name, item) {
-      if (useFirebase) {
-        const ref = await addDoc(collection(db, name), item);
-        return { id: ref.id, ...item };
-      } else {
-        const list = await loadCollection(name, []);
-        const newItem = { id: Date.now().toString(36), ...item };
-        list.push(newItem);
-        localStorage.setItem("gm_" + name, JSON.stringify(list));
-        return newItem;
-      }
+    async function saveItem(colName, item) {
+      const ref = await addDoc(collection(db, colName), item);
+      return { id: ref.id, ...item };
     }
 
-    async function removeItem(name, id) {
-      if (useFirebase) {
-        await deleteDoc(doc(db, name, id));
-      } else {
-        const list = (await loadCollection(name, [])).filter(x => x.id !== id);
-        localStorage.setItem("gm_" + name, JSON.stringify(list));
-      }
+    async function removeItem(colName, id) {
+      await deleteDoc(doc(db, colName, id));
     }
 
     function fileToBase64(file) {
@@ -380,7 +352,7 @@
       return currentUser && (currentUser.role === "admin" || currentUser.role === "docente");
     }
 
-    // Renderizado
+    // Renderizado UI
     function renderAuthUI() {
       const badge = document.getElementById("userBadge");
       const tabUsuariosBtn = document.getElementById("tabUsuariosBtn");
@@ -529,15 +501,25 @@
     }
 
     async function init() {
-      videos = await loadCollection("videos", DEFAULT_VIDEOS);
-      if (!videos.length) videos = [...DEFAULT_VIDEOS];
-      planificaciones = await loadCollection("planificaciones", []);
-      canvaItems = await loadCollection("canva_genially", []);
-      questions = await loadCollection("evaluaciones", DEFAULT_QUESTIONS);
-      if (!questions.length) questions = [...DEFAULT_QUESTIONS];
-      results = await loadCollection("resultados", []);
-      users = await loadCollection("usuarios", [DEFAULT_ADMIN]);
-      if (!users.some(u => u.username === "admin")) users.unshift(DEFAULT_ADMIN);
+      try {
+        [videos, planificaciones, canvaItems, questions, results, users] = await Promise.all([
+          loadOrSeed("videos", SEED_VIDEOS),
+          loadOrSeed("planificaciones", []),
+          loadOrSeed("canva_genially", []),
+          loadOrSeed("evaluaciones", SEED_QUESTIONS),
+          loadOrSeed("resultados", []),
+          loadOrSeed("usuarios", SEED_USERS)
+        ]);
+        statusBanner.textContent = "Conectado a Firebase Firestore (recursoseducativos-8412d) ✓";
+        setTimeout(() => statusBanner.classList.add("hidden"), 2500);
+      } catch (err) {
+        console.error("Error conectando con Firestore:", err);
+        statusBanner.className = "bg-red-50 border-b border-red-200 text-red-900 text-xs text-center py-1.5 px-3";
+        statusBanner.textContent = "No se pudo escribir/leer en Firestore. Revisa las Reglas de Firestore en Firebase Console.";
+        videos = [...SEED_VIDEOS];
+        questions = [...SEED_QUESTIONS];
+        users = [...SEED_USERS];
+      }
 
       renderAuthUI();
       renderVideos();

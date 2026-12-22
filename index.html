@@ -250,13 +250,24 @@
     // =========================================================================
     // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Plan Spark gratuito)
     // =========================================================================
-    const firebaseConfig = {
-      apiKey: "PEGA_TU_API_KEY",
-      authDomain: "PEGA_TU_PROYECTO.firebaseapp.com",
-      projectId: "PEGA_TU_PROJECT_ID",
-      storageBucket: "PEGA_TU_PROYECTO.appspot.com",
-      messagingSenderId: "PEGA_TU_SENDER_ID",
-      appId: "PEGA_TU_APP_ID"
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAIQncQwj5-YrfM5sc3rM2KJsZ_ukwYs7M",
+    authDomain: "recursoseducativos-8412d.firebaseapp.com",
+    projectId: "recursoseducativos-8412d",
+    storageBucket: "recursoseducativos-8412d.firebasestorage.app",
+    messagingSenderId: "82656655373",
+    appId: "1:82656655373:web:0e3927c4aaaef76f947d44",
+    measurementId: "G-FC8X5YG1L0"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
     };
 
     const useFirebase = !firebaseConfig.apiKey.includes("PEGA_TU_");

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursos Educativos - Escuela Gabriela Mistral N°1 | Catamayo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tab-active { background-color: #1e3a8a; color: #ffffff; }
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Catamayo • Loja • Ecuador</p>
+        <h1 class="text-xl sm:text-2xl font-bold leading-tight">Escuela Gabriela Mistral N°1</h1>
+        <p class="text-sm text-blue-100">Plataforma de Recursos Educativos — Lengua y Literatura</p>
+      </div>
+      <div id="userBadge" class="flex items-center gap-3 text-sm">
+        <button onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-semibold px-4 py-2 rounded-lg transition">
+          Iniciar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AVISO MODO FIRESTORE / LOCAL -->
+  <div id="statusBanner" class="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs text-center py-1.5 px-3 hidden">
+    Modo local activo (sin credenciales de Firebase). Pega tu <code>firebaseConfig</code> en el código para sincronizar con Firestore.
+  </div>
+
+  <!-- NAV TABS -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto">
+      <button data-tab="videos" class="nav-btn tab-active whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition">🎥 Videos</button>
+      <button data-tab="planificaciones" class="nav-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">📄 Planificaciones</button>
+      <button data-tab="canva" class="nav-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">🎨 Canva y Genially</button>
+      <button data-tab="evaluaciones" class="nav-btn whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">📝 Evaluaciones</button>
+      <button data-tab="usuarios" id="tabUsuariosBtn" class="nav-btn hidden whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 transition">👥 Usuarios</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+
+    <!-- SECCIÓN VIDEOS -->
+    <section id="sec-videos" class="tab-section fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-blue-900">Videos Educativos de Lengua y Literatura</h2>
+          <p class="text-sm text-slate-600">Material audiovisual seleccionado para el aula.</p>
+        </div>
+        <button id="btnAddVideo" onclick="toggleForm('formVideo')" class="hidden bg-blue-900 text-white text-sm px-4 py-2 rounded-lg hover:bg-blue-800">+ Agregar video</button>
+      </div>
+
+      <form id="formVideo" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 grid sm:grid-cols-3 gap-3">
+        <input id="videoTitle" type="text" placeholder="Título del video" required class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="videoUrl" type="url" placeholder="Link de YouTube (watch o youtu.be)" required class="border rounded-lg px-3 py-2 text-sm" />
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-4 py-2 text-sm font-medium">Guardar video</button>
+      </form>
+
+      <div id="videosGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- SECCIÓN PLANIFICACIONES -->
+    <section id="sec-planificaciones" class="tab-section hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-xl font-bold text-blue-900">Documentos de Planificaciones</h2>
+          <p class="text-sm text-slate-600">Sube archivos pequeños (&lt;700 KB para Firestore gratuito) o pega un enlace de Google Drive.</p>
+        </div>
+      </div>
+
+      <form id="formPlan" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 space-y-3">
+        <h3 class="font-semibold text-sm text-blue-900">Subir nueva planificación</h3>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="planTitle" type="text" placeholder="Título (ej. Planificación Unidad 1 - 5to EGB)" required class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="planUrl" type="url" placeholder="Enlace de Drive / OneDrive (opcional)" class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 items-center">
+          <input id="planFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xlsx,.xls,.txt,.png,.jpg,.jpeg" class="text-sm" />
+          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg px-4 py-2 text-sm font-medium">Publicar planificación</button>
+        </div>
+      </form>
+
+      <div id="planList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SECCIÓN CANVA Y GENIALLY -->
+    <section id="sec-canva" class="tab-section hidden fade-in">
+      <div class="mb-4">
+        <h2 class="text-xl font-bold text-blue-900">Recursos para Canva y Genially</h2>
+        <p class="text-sm text-slate-600">Presentaciones, infografías y actividades interactivas.</p>
+      </div>
+
+      <form id="formCanva" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 space-y-3">
+        <h3 class="font-semibold text-sm text-blue-900">Agregar recurso de Canva o Genially</h3>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <input id="canvaTitle" type="text" placeholder="Título del recurso" required class="border rounded-lg px-3 py-2 text-sm" />
+          <select id="canvaPlatform" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="Canva">Canva</option>
+            <option value="Genially">Genially</option>
+          </select>
+          <input id="canvaUrl" type="url" placeholder="Enlace de Canva o Genially (opcional si subes archivo)" class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 items-center">
+          <input id="canvaFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx" class="text-sm" />
+          <button type="submit" class="bg-purple-700 hover:bg-purple-600 text-white rounded-lg px-4 py-2 text-sm font-medium">Guardar recurso</button>
+        </div>
+      </form>
+
+      <div id="canvaList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SECCIÓN EVALUACIONES -->
+    <section id="sec-evaluaciones" class="tab-section hidden fade-in">
+      <div class="mb-4">
+        <h2 class="text-xl font-bold text-blue-900">Evaluaciones — Lengua y Literatura</h2>
+        <p class="text-sm text-slate-600">Cuestionarios interactivos conectados a Firestore.</p>
+      </div>
+
+      <!-- Crear pregunta (admin/docente) -->
+      <form id="formEvalCreate" class="hidden bg-white p-4 rounded-xl border border-slate-200 mb-6 space-y-3">
+        <h3 class="font-semibold text-sm text-blue-900">Agregar pregunta a la evaluación</h3>
+        <input id="qText" type="text" placeholder="Escribe la pregunta..." required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div class="grid sm:grid-cols-3 gap-2">
+          <input id="qOpt0" type="text" placeholder="Opción A" required class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="qOpt1" type="text" placeholder="Opción B" required class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="qOpt2" type="text" placeholder="Opción C" required class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-sm font-medium">Respuesta correcta:</label>
+          <select id="qCorrect" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="0">Opción A</option>
+            <option value="1">Opción B</option>
+            <option value="2">Opción C</option>
+          </select>
+          <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg px-4 py-2 text-sm font-medium">Agregar pregunta</button>
+        </div>
+      </form>
+
+      <!-- Responder evaluación -->
+      <div class="bg-white p-5 rounded-xl border border-slate-200 mb-6">
+        <div class="grid sm:grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Nombre del estudiante</label>
+            <input id="evalStudentName" type="text" placeholder="Ej. María Gómez" class="w-full border rounded-lg px-3 py-2 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Grado / Paralelo</label>
+            <input id="evalStudentGrade" type="text" placeholder="Ej. 6to EGB - A" class="w-full border rounded-lg px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <div id="evalQuestions" class="space-y-4"></div>
+        <button onclick="submitEvaluation()" class="mt-5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-2.5 rounded-lg text-sm">
+          Enviar evaluación y ver nota
+        </button>
+        <div id="evalResultBox" class="mt-4 hidden p-4 rounded-lg text-sm font-semibold"></div>
+      </div>
+
+      <!-- Resultados guardados (admin/docente) -->
+      <div id="evalResultsWrapper" class="hidden bg-white p-5 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-blue-900 mb-3">Resultados registrados</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-50 text-slate-600">
+                <th class="p-2">Estudiante</th>
+                <th class="p-2">Grado</th>
+                <th class="p-2">Aciertos</th>
+                <th class="p-2">Nota (/10)</th>
+                <th class="p-2">Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="evalResultsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN GESTIÓN DE USUARIOS (SOLO ADMIN) -->
+    <section id="sec-usuarios" class="tab-section hidden fade-in">
+      <div class="mb-4">
+        <h2 class="text-xl font-bold text-blue-900">Gestión de Usuarios</h2>
+        <p class="text-sm text-slate-600">Crea y administra accesos con usuario, contraseña y rol.</p>
+      </div>
+
+      <form id="formUser" class="bg-white p-4 rounded-xl border border-slate-200 mb-6 grid sm:grid-cols-5 gap-3">
+        <input id="uName" type="text" placeholder="Nombre completo" required class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="uUsername" type="text" placeholder="Usuario" required class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="uPassword" type="text" placeholder="Contraseña" required class="border rounded-lg px-3 py-2 text-sm" />
+        <select id="uRole" class="border rounded-lg px-3 py-2 text-sm">
+          <option value="docente">Docente</option>
+          <option value="estudiante">Estudiante</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white rounded-lg px-4 py-2 text-sm font-medium">Crear usuario</button>
+      </form>
+
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b bg-slate-50 text-slate-600">
+              <th class="p-3">Nombre</th>
+              <th class="p-3">Usuario</th>
+              <th class="p-3">Rol</th>
+              <th class="p-3">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-300 text-xs text-center py-4 mt-8">
+    Escuela Gabriela Mistral N°1 • Catamayo, Loja, Ecuador • Recursos Educativos de Lengua y Literatura
+  </footer>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold text-blue-900 mb-1">Iniciar sesión</h3>
+      <p class="text-xs text-slate-500 mb-4">Acceso para administración, docentes y estudiantes.</p>
+      <form id="formLogin" class="space-y-3">
+        <input id="loginUser" type="text" placeholder="Usuario" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <input id="loginPass" type="password" placeholder="Contraseña" required class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <p id="loginError" class="text-xs text-red-600 hidden"></p>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2 rounded-lg text-sm font-semibold">Entrar</button>
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 border rounded-lg text-sm">Cancelar</button>
+        </div>
+      </form>
+      <p class="text-[11px] text-slate-400 mt-4">Usuario inicial: <code>admin</code> / Contraseña: <code>admin123</code></p>
+    </div>
+  </div>
+
+  <!-- FIREBASE + APP SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Plan Spark gratuito)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "PEGA_TU_API_KEY",
+      authDomain: "PEGA_TU_PROYECTO.firebaseapp.com",
+      projectId: "PEGA_TU_PROJECT_ID",
+      storageBucket: "PEGA_TU_PROYECTO.appspot.com",
+      messagingSenderId: "PEGA_TU_SENDER_ID",
+      appId: "PEGA_TU_APP_ID"
+    };
+
+    const useFirebase = !firebaseConfig.apiKey.includes("PEGA_TU_");
+    let db = null;
+    if (useFirebase) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } else {
+      document.getElementById("statusBanner").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 2. DATOS INICIALES (TUS 8 LINKS DE YOUTUBE + PREGUNTAS DE EJEMPLO)
+    // =========================================================================
+    const DEFAULT_VIDEOS = [
+      { id: "v1", title: "Recurso Audiovisual 1 (desde 19:12)", url: "https://www.youtube.com/watch?v=yKNEC52LpPY&t=1152s" },
+      { id: "v2", title: "Recurso Audiovisual 2 (desde 01:48)", url: "https://www.youtube.com/watch?v=RhWEt2PC8gk&t=108s" },
+      { id: "v3", title: "Recurso Audiovisual 3", url: "https://www.youtube.com/watch?v=kZFQdRkV5II" },
+      { id: "v4", title: "Recurso Audiovisual 4", url: "https://www.youtube.com/watch?v=0f0YDy9G6Ow" },
+      { id: "v5", title: "Recurso Audiovisual 5 (desde 06:43)", url: "https://www.youtube.com/watch?v=2HJTr70LCJs&t=403s" },
+      { id: "v6", title: "Recurso Audiovisual 6", url: "https://www.youtube.com/watch?v=qWIflcgq0RQ" },
+      { id: "v7", title: "Recurso Audiovisual 7", url: "https://www.youtube.com/watch?v=Bv3CG0Mg2Wo" },
+      { id: "v8", title: "Recurso Audiovisual 8 (completo)", url: "https://youtu.be/2HJTr70LCJs" }
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      { id: "q1", text: "¿Cuál es la función principal del sujeto en una oración?", options: ["Indicar la acción", "Realizar o recibir la acción del verbo", "Calificar al adjetivo"], correct: 1 },
+      { id: "q2", text: "¿Cuál de las siguientes palabras es un sustantivo propio?", options: ["escuela", "libro", "Catamayo"], correct: 2 },
+      { id: "q3", text: "¿Qué signo de puntuación se usa para cerrar una pregunta?", options: ["Signo de interrogación (?)", "Coma (,)", "Punto y coma (;)"], correct: 0 }
+    ];
+
+    const DEFAULT_ADMIN = { id: "u_admin", name: "Administrador", username: "admin", password: "admin123", role: "admin" };
+
+    // Estado en memoria
+    let currentUser = JSON.parse(sessionStorage.getItem("gm_user") || "null");
+    let videos = [];
+    let planificaciones = [];
+    let canvaItems = [];
+    let questions = [];
+    let results = [];
+    let users = [];
+
+    // Helpers de almacenamiento (Firestore o localStorage)
+    async function loadCollection(name, fallback = []) {
+      if (useFirebase) {
+        try {
+          const snap = await getDocs(collection(db, name));
+          return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        } catch (e) {
+          console.error("Error leyendo", name, e);
+          return fallback;
+        }
+      } else {
+        const raw = localStorage.getItem("gm_" + name);
+        if (!raw) return fallback;
+        try { return JSON.parse(raw); } catch { return fallback; }
+      }
+    }
+
+    async function saveItem(name, item) {
+      if (useFirebase) {
+        const ref = await addDoc(collection(db, name), item);
+        return { id: ref.id, ...item };
+      } else {
+        const list = await loadCollection(name, []);
+        const newItem = { id: Date.now().toString(36), ...item };
+        list.push(newItem);
+        localStorage.setItem("gm_" + name, JSON.stringify(list));
+        return newItem;
+      }
+    }
+
+    async function removeItem(name, id) {
+      if (useFirebase) {
+        await deleteDoc(doc(db, name, id));
+      } else {
+        const list = (await loadCollection(name, [])).filter(x => x.id !== id);
+        localStorage.setItem("gm_" + name, JSON.stringify(list));
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getYouTubeEmbed(url) {
+      try {
+        let videoId = "";
+        let start = 0;
+        const u = new URL(url);
+        if (u.hostname.includes("youtu.be")) {
+          videoId = u.pathname.replace("/", "");
+        } else {
+          videoId = u.searchParams.get("v") || "";
+        }
+        const t = u.searchParams.get("t");
+        if (t) start = parseInt(t.replace("s", ""), 10) || 0;
+        return `https://www.youtube.com/embed/${videoId}${start ? "?start=" + start : ""}`;
+      } catch {
+        return "";
+      }
+    }
+
+    function isStaff() {
+      return currentUser && (currentUser.role === "admin" || currentUser.role === "docente");
+    }
+
+    // Renderizado
+    function renderAuthUI() {
+      const badge = document.getElementById("userBadge");
+      const tabUsuariosBtn = document.getElementById("tabUsuariosBtn");
+      const btnAddVideo = document.getElementById("btnAddVideo");
+      const formPlan = document.getElementById("formPlan");
+      const formCanva = document.getElementById("formCanva");
+      const formEvalCreate = document.getElementById("formEvalCreate");
+      const evalResultsWrapper = document.getElementById("evalResultsWrapper");
+
+      if (currentUser) {
+        badge.innerHTML = `
+          <div class="text-right leading-tight">
+            <div class="font-semibold">${currentUser.name}</div>
+            <div class="text-[11px] uppercase text-amber-300">${currentUser.role}</div>
+          </div>
+          <button onclick="logout()" class="bg-blue-800 hover:bg-blue-700 px-3 py-1.5 rounded-lg text-xs">Salir</button>
+        `;
+      } else {
+        badge.innerHTML = `
+          <button onclick="openLoginModal()" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-semibold px-4 py-2 rounded-lg transition">
+            Iniciar sesión
+          </button>`;
+      }
+
+      const staff = isStaff();
+      const admin = currentUser && currentUser.role === "admin";
+      tabUsuariosBtn.classList.toggle("hidden", !admin);
+      btnAddVideo.classList.toggle("hidden", !staff);
+      formPlan.classList.toggle("hidden", !staff);
+      formCanva.classList.toggle("hidden", !staff);
+      formEvalCreate.classList.toggle("hidden", !staff);
+      evalResultsWrapper.classList.toggle("hidden", !staff);
+    }
+
+    function renderVideos() {
+      const grid = document.getElementById("videosGrid");
+      grid.innerHTML = videos.map(v => `
+        <article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="aspect-video bg-black">
+            <iframe class="w-full h-full" src="${getYouTubeEmbed(v.url)}" title="${v.title}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-sm text-blue-900">${v.title}</h3>
+              <a href="${v.url}" target="_blank" class="text-xs text-blue-600 hover:underline">Abrir en YouTube ↗</a>
+            </div>
+            ${isStaff() ? `<button onclick="deleteVideo('${v.id}')" class="text-xs text-red-600 hover:underline">Eliminar</button>` : ""}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderPlanificaciones() {
+      const list = document.getElementById("planList");
+      if (!planificaciones.length) {
+        list.innerHTML = `<p class="text-sm text-slate-500">Aún no hay planificaciones subidas.</p>`;
+        return;
+      }
+      list.innerHTML = planificaciones.map(p => `
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block text-[11px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded font-medium mb-1">Planificación</span>
+            <h3 class="font-semibold text-sm text-slate-800">${p.title}</h3>
+            ${p.fileName ? `<p class="text-xs text-slate-500 mt-1">Archivo: ${p.fileName}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            ${p.url ? `<a href="${p.url}" target="_blank" class="bg-blue-900 text-white px-3 py-1.5 rounded-lg hover:bg-blue-800">Abrir enlace</a>` : ""}
+            ${p.fileData ? `<a href="${p.fileData}" download="${p.fileName || 'planificacion'}" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-500">Descargar archivo</a>` : ""}
+            ${isStaff() ? `<button onclick="deletePlan('${p.id}')" class="text-red-600 hover:underline ml-auto">Eliminar</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCanva() {
+      const list = document.getElementById("canvaList");
+      if (!canvaItems.length) {
+        list.innerHTML = `<p class="text-sm text-slate-500">Aún no hay recursos de Canva o Genially.</p>`;
+        return;
+      }
+      list.innerHTML = canvaItems.map(c => `
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <span class="inline-block text-[11px] ${c.platform === "Genially" ? "bg-amber-100 text-amber-800" : "bg-purple-100 text-purple-800"} px-2 py-0.5 rounded font-semibold mb-1">${c.platform}</span>
+            <h3 class="font-semibold text-sm text-slate-800">${c.title}</h3>
+            ${c.fileName ? `<p class="text-xs text-slate-500 mt-1">Archivo: ${c.fileName}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            ${c.url ? `<a href="${c.url}" target="_blank" class="bg-purple-700 text-white px-3 py-1.5 rounded-lg hover:bg-purple-600">Abrir en ${c.platform} ↗</a>` : ""}
+            ${c.fileData ? `<a href="${c.fileData}" download="${c.fileName || 'recurso'}" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-500">Descargar</a>` : ""}
+            ${isStaff() ? `<button onclick="deleteCanva('${c.id}')" class="text-red-600 hover:underline ml-auto">Eliminar</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderQuestions() {
+      const box = document.getElementById("evalQuestions");
+      if (!questions.length) {
+        box.innerHTML = `<p class="text-sm text-slate-500">No hay preguntas todavía.</p>`;
+        return;
+      }
+      box.innerHTML = questions.map((q, idx) => `
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="flex justify-between items-start gap-2 mb-2">
+            <p class="font-semibold text-sm">${idx + 1}. ${q.text}</p>
+            ${isStaff() ? `<button onclick="deleteQuestion('${q.id}')" class="text-[11px] text-red-600 hover:underline">Quitar</button>` : ""}
+          </div>
+          <div class="space-y-1.5 text-sm">
+            ${q.options.map((opt, oIdx) => `
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="q_${q.id}" value="${oIdx}" class="accent-blue-900" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderResults() {
+      const tbody = document.getElementById("evalResultsTable");
+      tbody.innerHTML = results.map(r => `
+        <tr class="border-b">
+          <td class="p-2">${r.student}</td>
+          <td class="p-2">${r.grade || "-"}</td>
+          <td class="p-2">${r.correct}/${r.total}</td>
+          <td class="p-2 font-bold text-blue-900">${r.score}</td>
+          <td class="p-2 text-xs text-slate-500">${new Date(r.createdAt).toLocaleString("es-EC")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="p-3 text-slate-500 text-xs">Sin resultados aún.</td></tr>`;
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById("usersTable");
+      tbody.innerHTML = users.map(u => `
+        <tr class="border-b">
+          <td class="p-3">${u.name}</td>
+          <td class="p-3 font-mono text-xs">${u.username}</td>
+          <td class="p-3 uppercase text-xs font-semibold">${u.role}</td>
+          <td class="p-3">
+            ${u.username === "admin" ? `<span class="text-xs text-slate-400">Principal</span>` : `<button onclick="deleteUser('${u.id}')" class="text-xs text-red-600 hover:underline">Eliminar</button>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function init() {
+      videos = await loadCollection("videos", DEFAULT_VIDEOS);
+      if (!videos.length) videos = [...DEFAULT_VIDEOS];
+      planificaciones = await loadCollection("planificaciones", []);
+      canvaItems = await loadCollection("canva_genially", []);
+      questions = await loadCollection("evaluaciones", DEFAULT_QUESTIONS);
+      if (!questions.length) questions = [...DEFAULT_QUESTIONS];
+      results = await loadCollection("resultados", []);
+      users = await loadCollection("usuarios", [DEFAULT_ADMIN]);
+      if (!users.some(u => u.username === "admin")) users.unshift(DEFAULT_ADMIN);
+
+      renderAuthUI();
+      renderVideos();
+      renderPlanificaciones();
+      renderCanva();
+      renderQuestions();
+      renderResults();
+      renderUsers();
+    }
+
+    // Navegación por pestañas
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("tab-active"));
+        btn.classList.add("tab-active");
+        document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hidden"));
+        document.getElementById("sec-" + target).classList.remove("hidden");
+      });
+    });
+
+    // Funciones globales para onclick
+    window.toggleForm = (id) => document.getElementById(id).classList.toggle("hidden");
+    window.openLoginModal = () => {
+      const m = document.getElementById("loginModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+    window.closeLoginModal = () => {
+      const m = document.getElementById("loginModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+      document.getElementById("loginError").classList.add("hidden");
+    };
+    window.logout = () => {
+      currentUser = null;
+      sessionStorage.removeItem("gm_user");
+      renderAuthUI();
+      renderVideos(); renderPlanificaciones(); renderCanva(); renderQuestions();
+    };
+
+    // Login
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const found = users.find(x => x.username === u && x.password === p);
+      if (!found) {
+        const err = document.getElementById("loginError");
+        err.textContent = "Usuario o contraseña incorrectos.";
+        err.classList.remove("hidden");
+        return;
+      }
+      currentUser = found;
+      sessionStorage.setItem("gm_user", JSON.stringify(found));
+      closeLoginModal();
+      renderAuthUI();
+      renderVideos(); renderPlanificaciones(); renderCanva(); renderQuestions();
+    });
+
+    // Agregar Video
+    document.getElementById("formVideo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const item = await saveItem("videos", {
+        title: document.getElementById("videoTitle").value.trim(),
+        url: document.getElementById("videoUrl").value.trim()
+      });
+      videos.push(item);
+      e.target.reset();
+      e.target.classList.add("hidden");
+      renderVideos();
+    });
+    window.deleteVideo = async (id) => {
+      await removeItem("videos", id);
+      videos = videos.filter(x => x.id !== id);
+      renderVideos();
+    };
+
+    // Subir Planificación
+    document.getElementById("formPlan").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("planTitle").value.trim();
+      const url = document.getElementById("planUrl").value.trim();
+      const fileInput = document.getElementById("planFile");
+      let fileData = "", fileName = "";
+      if (fileInput.files.length) {
+        const f = fileInput.files[0];
+        if (f.size > 700 * 1024) return alert("El archivo supera 700 KB. Súbelo a Google Drive y pega el enlace.");
+        fileData = await fileToBase64(f);
+        fileName = f.name;
+      }
+      if (!url && !fileData) return alert("Agrega un enlace o selecciona un archivo.");
+      const item = await saveItem("planificaciones", { title, url, fileData, fileName, createdAt: Date.now() });
+      planificaciones.unshift(item);
+      e.target.reset();
+      renderPlanificaciones();
+    });
+    window.deletePlan = async (id) => {
+      await removeItem("planificaciones", id);
+      planificaciones = planificaciones.filter(x => x.id !== id);
+      renderPlanificaciones();
+    };
+
+    // Subir Canva / Genially
+    document.getElementById("formCanva").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("canvaTitle").value.trim();
+      const platform = document.getElementById("canvaPlatform").value;
+      const url = document.getElementById("canvaUrl").value.trim();
+      const fileInput = document.getElementById("canvaFile");
+      let fileData = "", fileName = "";
+      if (fileInput.files.length) {
+        const f = fileInput.files[0];
+        if (f.size > 700 * 1024) return alert("El archivo supera 700 KB. Usa el enlace directo de Canva o Genially.");
+        fileData = await fileToBase64(f);
+        fileName = f.name;
+      }
+      if (!url && !fileData) return alert("Pega el enlace o sube un archivo.");
+      const item = await saveItem("canva_genially", { title, platform, url, fileData, fileName, createdAt: Date.now() });
+      canvaItems.unshift(item);
+      e.target.reset();
+      renderCanva();
+    });
+    window.deleteCanva = async (id) => {
+      await removeItem("canva_genially", id);
+      canvaItems = canvaItems.filter(x => x.id !== id);
+      renderCanva();
+    };
+
+    // Crear pregunta
+    document.getElementById("formEvalCreate").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const item = await saveItem("evaluaciones", {
+        text: document.getElementById("qText").value.trim(),
+        options: [
+          document.getElementById("qOpt0").value.trim(),
+          document.getElementById("qOpt1").value.trim(),
+          document.getElementById("qOpt2").value.trim()
+        ],
+        correct: parseInt(document.getElementById("qCorrect").value, 10)
+      });
+      questions.push(item);
+      e.target.reset();
+      renderQuestions();
+    });
+    window.deleteQuestion = async (id) => {
+      await removeItem("evaluaciones", id);
+      questions = questions.filter(x => x.id !== id);
+      renderQuestions();
+    };
+
+    // Enviar evaluación
+    window.submitEvaluation = async () => {
+      const student = document.getElementById("evalStudentName").value.trim() || (currentUser ? currentUser.name : "");
+      const grade = document.getElementById("evalStudentGrade").value.trim();
+      if (!student) return alert("Escribe el nombre del estudiante.");
+      if (!questions.length) return alert("No hay preguntas disponibles.");
+
+      let correct = 0;
+      questions.forEach(q => {
+        const sel = document.querySelector(`input[name="q_${q.id}"]:checked`);
+        if (sel && parseInt(sel.value, 10) === q.correct) correct++;
+      });
+      const score = ((correct / questions.length) * 10).toFixed(2);
+      const record = { student, grade, correct, total: questions.length, score, createdAt: Date.now() };
+      const saved = await saveItem("resultados", record);
+      results.unshift(saved);
+      renderResults();
+
+      const box = document.getElementById("evalResultBox");
+      box.className = "mt-4 p-4 rounded-lg text-sm font-semibold " + (score >= 7 ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200");
+      box.textContent = `Evaluación registrada para ${student}: ${correct} de ${questions.length} correctas — Nota: ${score}/10`;
+      box.classList.remove("hidden");
+    };
+
+    // Crear usuario (solo admin)
+    document.getElementById("formUser").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("uUsername").value.trim();
+      if (users.some(u => u.username === username)) return alert("Ese usuario ya existe.");
+      const item = await saveItem("usuarios", {
+        name: document.getElementById("uName").value.trim(),
+        username,
+        password: document.getElementById("uPassword").value,
+        role: document.getElementById("uRole").value
+      });
+      users.push(item);
+      e.target.reset();
+      renderUsers();
+    });
+    window.deleteUser = async (id) => {
+      await removeItem("usuarios", id);
+      users = users.filter(x => x.id !== id);
+      renderUsers();
+    };
+
+    init();
+  </script>
+</body>
+</html>
